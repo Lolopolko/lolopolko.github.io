@@ -399,7 +399,7 @@ footer {
             max-width: 1200px;
             margin: 50px auto;
             padding: 20px;
-            background-color: #566573;
+            background-color: #000000a3;
             box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
 			border-radius: 15px; /* Add this line to round the corners */
 			
@@ -410,7 +410,7 @@ footer {
             text-align: center;
         }
         .link-item {
-			padding-top: 100px;
+			padding-top: 50px;
             display: flex;
             align-items: center;
             justify-content: space-between;
