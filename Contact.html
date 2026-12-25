@@ -9,45 +9,76 @@
     <link rel="stylesheet" href="css/style.css" />
 
     <style>
-        .bottom-left-img {
+        .contact-box {
+            text-align: center;
+            padding: 48px 16px;
+			color: #fff;
+        }
+
+        .contact-box h1 {
+            font-size: 44px;
+            margin: 0 0 24px;
+			
+        }
+
+        .contact-box .contact-email {
+            font-size: 28px;
+            font-weight: 700;
+            text-decoration: none;
+            color: inherit;
+            word-break: break-word;
+			color: #4da6ff;
+        }
+
+        .contact-box .contact-email:hover {
+            text-decoration: underline;
+        }
+
+        .contact-box .contact-hint {
+            margin-top: 18px;
+            font-size: 16px;
+            opacity: .8;
+        }
+
+        /* sticky avatar in the bottom right corner */
+        .bottom-right-img {
             position: fixed;
             bottom: 0;
             right: 0;
-            width: auto; /* Adjust width as needed */
-            height: 100%; /* Maintain aspect ratio */
-            z-index: 1000; /* Ensure it is above other content */
+            height: 100%;
+            width: auto;
+            z-index: 1000;
+            pointer-events: none;
         }
-		a {
-    margin: 0px;}
-	
-.contact-box h2 a {
-    font-size: 18px; /* Adjust the font size as needed */
-}
 
+        @media (max-width: 700px) {
+            .bottom-right-img { display: none; }
+        }
     </style>
 </head>
 
 <body>
-    <!-- This is the navigation bar on top -->
+
+    <!-- navigation bar -->
     <div class="topnav">
         <a href="./index.html">Home</a>
         <a href="./commands.html">Commands</a>
-        <a href="./Content.html">Youtube</a>
-        <a href="./DownloadMedia.html">Art</a>
+        <a href="./Artists.html">Art</a>
         <a href="./Familytree.html">Family tree</a>
         <a class="active" href="./Contact.html">Contact</a>
-		<a href="./GameKeyActivation.html">GameKeyActivation</a>
+        <a href="./GameKeyActivation.html">GameKeyActivation</a>
     </div>
 
-  <div class="contact-box">
-        <h1>Contact Information</h1>
-       <h2>Email: <a href="mailto:Contact.Lolopolko@protonmail.com> Contact.Lolopolko@protonmail.com</a></h2> 
-        <h3>Discord: lolopolko</h3>
-		
+    <div class="contact-box">
+	
+         <h1>Contact Information</h1>
+	     <p class="contact-hint">Email is the best way to reach me outside of stream hours. For business inquiries only.</p>
+	     <a class="contact-email" href="mailto:contact.lolopolko@proton.me">contact.lolopolko@proton.me  </a>
+		 <p class="contact-hint">For non business inquiries, reach me on Discord: lolopolko</p>
     </div>
 
-    <!-- Image in the bottom left corner -->
-    <img src="./images/contactpage.png" alt="Bottom Left Image" class="bottom-left-img" />
+    <img src="./images/contactpage.png" alt="Lolo contact page avatar" class="bottom-right-img" />
+
 </body>
 
 </html>
