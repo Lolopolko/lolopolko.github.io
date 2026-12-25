@@ -1,216 +1,672 @@
-<html>
-
+<!DOCTYPE html>
+<html lang="en">
 <head>
+  <meta charset="utf-8" />
+  <title>List of Commands</title>
+  <link rel="icon" type="image/x-icon" href="./images/bea2.ico">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="css/style.css">
 
-    <meta charset="utf-8" />
-    <title>List of Commands</title>
-	<link rel="icon" type="image/x-icon" href="./images/bea2.ico"> 
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-	<link rel="stylesheet" href="css/bootstrap.min.css"/><!-- This is the mess just don't touch it and don't use it anywhere else ... -->
-	<link rel="stylesheet" href="css/style.css"/><!-- mess but works :3 -->
-    <script src="./Scripts/jquery.min.js"></script>
+  <style>
+    /* ---- page-specific styles (scoped to .cmd-* so style.css can't fight it) ---- */
+    main.cmd-wrap {
+      max-width: 1100px;
+      margin: 24px auto 64px;
+      padding: 0 16px;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      color: #fff;
+    }
+    .top-banner { display: block; }
+    .top-banner img { width: 100%; height: auto; display: block; }
 
-	
+    .cmd-toolbar {
+      display: flex; flex-wrap: wrap; gap: 12px; align-items: center;
+      justify-content: flex-end; margin-bottom: 10px;
+    }
+    .cmd-toolbar input[type="search"],
+    .cmd-toolbar select {
+      padding: 9px 12px; border-radius: 8px; border: 1px solid #8d99a6;
+      background: #aeb6bf; color: #111; font-size: 15px;
+    }
+    .cmd-toolbar input[type="search"] { flex: 1 1 240px; max-width: 380px; }
+    .cmd-toolbar input[type="search"]::placeholder { color: #3f4750; }
+
+    .cmd-count { font-size: 13px; color: #fff; margin: 0 4px 8px; text-align: right; }
+
+    .cmd-table-scroll {
+      overflow-x: auto; background: #00000042; border-radius: 0px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, .18);
+    }
+    .cmd-table-scroll table { width: 100%; border-collapse: collapse; }
+    .cmd-table-scroll thead th {
+      text-align: center; padding: 12px 14px; font-size: 26px; letter-spacing: .04em;
+      text-transform: uppercase; color: #3d4650; background: #8d99a6;
+      white-space: nowrap; cursor: pointer; user-select: none;
+    }
+    .cmd-table-scroll thead th:hover { background: #dde2e6; }
+    .cmd-table-scroll thead th[data-dir="asc"]::after  { content: " \25B2"; }
+    .cmd-table-scroll thead th[data-dir="desc"]::after { content: " \25BC"; }
+    .cmd-table-scroll tbody td {
+      padding: 10px 14px; border-top: 1px solid #dee2e6; font-size: 15px;
+      vertical-align: middle; color: #fff;
+    }
+    .cmd-table-scroll tbody tr:hover td { background: #3679bc; }
+
+    .cmd-cell-plat { white-space: nowrap; }
+    .cmd-icon { height: 36px; width: auto; vertical-align: middle; }
+    .cmd-plat-fallback { display: none; }
+    .cmd-icon.cmd-img-missing { display: none; }
+    .cmd-icon.cmd-img-missing + .cmd-plat-fallback { display: inline; }
+
+    .cmd-cmd {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 18px; padding: 6px 10px; border: none; border-radius: 6px;
+      background: #2f3640; color: #fff; cursor: pointer; white-space: nowrap;
+      transition: background .15s;
+    }
+    .cmd-cmd:hover { background: #566573; }
+    .cmd-cmd:active { transform: translateY(1px); }
+
+    .cmd-empty { padding: 28px 14px; text-align: center; color: #6c757d;font-size: 25px; }
+
+    .cmd-pager {
+      display: flex; gap: 12px; align-items: center; justify-content: center;
+      margin-top: 14px; font-size: 14px; color: #3d4650;
+    }
+    .cmd-pager button {
+      padding: 7px 14px; border: none; border-radius: 6px; background: #2f3640;
+      color: #fff; cursor: pointer; font-size: 14px;
+    }
+    .cmd-pager button:hover:not(:disabled) { background: #566573; }
+    .cmd-pager button:disabled { opacity: .4; cursor: default; }
+
+    #copyConfirm {
+      position: fixed; top: 0; left: 0; z-index: 999; pointer-events: none;
+      background: #2f3640; color: #fff; padding: 6px 12px; border-radius: 6px;
+      font-size: 13px; font-family: system-ui, sans-serif;
+      opacity: 0; transition: opacity .25s, transform .25s;
+      transform: translate(-50%, -120%);
+    }
+    #copyConfirm.cmd-visible { opacity: 1; }
+
+    #scrollToTopBtn {
+      display: none; position: fixed; bottom: 20spx; left: 50%;
+      transform: translateX(-50%); z-index: 99;
+      width: 4cm; height: 1.2cm; border: none; border-radius: 10%;
+      background: #566573; color: #fff; font-size: 16px; cursor: pointer;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, .3);
+      align-items: center; justify-content: center;
+	  background:#212529cc;
+	 
+	 
+    }
+    #scrollToTopBtn:hover { background: #0056b3; }
+    #scrollToTopBtn.cmd-show { display: flex; }
+  </style>
 </head>
-<style>
-
-#scrollToTopBtn {
-    display: none; /* Hidden by default */
-    position: fixed; /* Fixed position */
-    bottom: 20px; /* 20px from the bottom of the screen */
-    left: 50%; /* Center horizontally */
-    transform: translateX(-50%); /* Adjust for perfect centering */
-    z-index: 99; /* Ensure it stays on top of other elements */
-    background-color: #566573; /* Blue background */
-    color: white; /* White text */
-    border: none; /* Remove borders */
-
-    border-radius: 50%; /* Make the button circular */
-    cursor: pointer; /* Pointer/hand icon */
-    font-size: 16px; /* Font size for the icon */
-    box-shadow: 0px 2px 5px rgba(0, 0, 0, 0.3); /* Optional: Add a shadow for depth */
-    width: 1cm; /* Diameter of the button */
-    height: 1cm; /* Diameter of the button */
-    display: flex; /* Flexbox to center the text */
-    align-items: center; /* Center vertically */
-    justify-content: center; /* Center horizontally */
-}
-
-#scrollToTopBtn:hover {
-    background-color: #0056b3; /* Darker blue on hover */
-}
-
-</style>
 
 <body>
 
-<!-- This is the navigation bar on top  -->
-
+<!-- navigation bar.
+ If you are reading this than you are cute and please dont read it aaa... it is SOOO BAD aaa it is a mess .. my mess but a mess :I ps. cutemela -->
 <div class="topnav">
-  <a href="./index.html">Home</a> 
+  <a href="./index.html">Home</a>
   <a class="active" href="./commands.html">Commands</a>
   <a href="./Content.html">Youtube</a>
   <a href="./DownloadMedia.html">Art</a>
   <a href="./Familytree.html">Family tree</a>
   <a href="./Contact.html">Contact</a>
   <a href="./GameKeyActivation.html">GameKeyActivation</a>
+</div>
+
+<a class="top-banner" href="https://www.twitch.tv/lolopolko"><img src="./images/top.png" alt=""></a>
+
+<main class="cmd-wrap">
+<!-- filter rows per page  -->
+  <div class="cmd-toolbar">
+    <input id="searchField" type="search" placeholder="Search commands...">
+    <select id="categorySelect" aria-label="Filter by category">
+      <option value="">All categories</option>
+    </select>
+    <label for="rowsSelect">Rows per page
+      <select id="rowsSelect" aria-label="Rows per page">
+        <option value="10">10</option>
+        <option value="20">20</option>
+        <option value="50">50</option>
+        <option value="100" selected>100</option>
+        <option value="0">All</option>
+      </select>
+    </label>
+  </div>
+
+  <div class="cmd-count" id="cmdCount"></div>
+<!-- TABLE HEADERS -->
+  <div class="cmd-table-scroll">
+    <table>
+      <thead>
+        <tr>
+          <th data-key="platformLabel">Platform</th>
+          <th data-key="category">Category</th>
+          <th data-key="command">Command</th>
+          <th data-key="description">Description</th>
+        </tr>
+      </thead>
+      <tbody id="cmdBody"></tbody>
+    </table>
+    <div class="cmd-empty" id="cmdEmpty" hidden>No commands match that search and also you are cute :3</div>
+  </div>
+
+  <div class="cmd-pager">
+    <button id="prevPage">Prev</button>
+    <span id="pageInfo">Page 1 / 1</span>
+    <button id="nextPage">Next</button>
+  </div>
+
+</main>
+
+<button id="scrollToTopBtn" title="Go to top">TOP</button>
+<div id="copyConfirm">Copied!</div>
+
+
+<script>
+  /* 
+     Command list 
+       platform:    "twitch" | "discord" | "youtube" | "both"
+       category:    free text; a filter dropdown builds itself from these
+       command:     what chat types
+       description: what happens
+      */
+  const COMMANDS =[
   
-</div>	
+   /* ---------- SoundEffects ---------- */
+  { platform: "twitch", category: "Sound Effects", command: "!sheesh",        description: "Plays sheeesh sound effeect" },
+  
+  /* ---------- Stream Interactions ---------- */
+  { platform: "twitch", category: "Stream Interactions", command: "!hydrate",     description: "Refill the milk jar" },
+  { platform: "twitch", category: "Stream Interactions", command: "!stretchlolo", description: "Strech Lolo OwO" },
 
-<!-- stuff -->
+  /* ---------- Community ---------- */
+  { platform: "twitch", category: "Community", command: "!itis+",        description: "Use it when Lolo say \"It is what it is\"" },
+  { platform: "twitch", category: "Community", command: "!stretchylolo", description: "Make Lolo strech" },
+  { platform: "twitch", category: "Community", command: "!loloq",        description: "Barbeque Lolo? or spitroast them ?" },
+  { platform: "twitch", category: "Community", command: "!cute",         description: "Yes you are Cute !" },
+  { platform: "twitch", category: "Community", command: "!first",        description: "Sheesh! You are first it he chat" },
+  { platform: "twitch", category: "Community", command: "!yiff",         description: "You lewd (you will get automatic 10sec timeout)" },
 
- <div style="text-align: center; padding:0px;"> <a href="https://www.twitch.tv/lolopolko" style="margin:0px;"><img id="optionalstuff" src="./images/top.png" alt="" position="center" width="100%" height="auto"></a>
-<div class="page-container">
-        <div class="container">
-            <div class="row mt-5 mb-3 align-items-center">
-                <div class="col-md-5">
-                   
-                </div>
-                <div class="col-md-3">
-                  <input type="text" class="form-control" placeholder="Search in table... " id="searchField" style="background-color: #aeb6bf;  ">
-                </div>
-                <div class="col-md-2 text-right">
-                  <span class="pr-3">Rows Per Page:</span>
-                </div>
-                <div  class="col-md-2">
-                    <div  class="d-flex justify-content-end">
-                        <select style="background-color: #aeb6bf;" class="custom-select" name="rowsPerPage" id="changeRows">
-                            <option value="5">5</option>
-							<option value="10">10</option>
-                            <option value="20">20</option>
-							<option value="50">50</option>
-                            <option value="100"selected>100</option>
-							<option value="621">621</option>
-							<option value="1000">1000</option>
-                            <option value="9999">Infinit</option>
-                        </select>
-                    </div>
-                </div>
-            </div>
-            <div id="root"></div>
-            <div class="mt-4">
-            </div>
-        </div>
-	</div>	
-	
-<div id="copyConfirm" class="fade-hidden">Copied!</div>
+  /* ---------- Donation ---------- */
+  { platform: "twitch", category: "Donation", command: "!kofi",   description: "Best way to support Lolo" },
+  { platform: "both",   category: "Donation", command: "!throne", description: "Want to support Lolo with some item which they need ? Have a look on the throne" },
 
-    <button id="scrollToTopBtn" title="Go to top">⬆️</button>
+  /* ---------- Social ---------- */
+  { platform: "twitch", category: "Social", command: "!socials",   description: "Want more of Lolo's content? Then use this command." },
+  { platform: "twitch", category: "Social", command: "!onlybeans", description: "OwO (NOT YET FUNCTIONAL BUT WILL ADD IT)" },
+  { platform: "twitch", category: "Social", command: "!onlyfurs",  description: "UwU" },
+
+  /* ---------- Community Interactions ---------- */
+  { platform: "twitch", category: "Community Interactions", command: "!bite @",      description: "bite someone x3 (type name after @)" },
+  { platform: "twitch", category: "Community Interactions", command: "!nerd @",      description: "Shows targets PFP with nerd glasses (type name after @)" },
+  { platform: "twitch", category: "Community Interactions", command: "!bonk @",      description: "Bonk someone (type name after @)" },
+  { platform: "twitch", category: "Community Interactions", command: "!boykiss @",   description: "Boykiss :3(type name after @)" },
+  { platform: "twitch", category: "Community Interactions", command: "!croissant @", description: "Throw croissant at someone(type name after @)" },
+  { platform: "twitch", category: "Community Interactions", command: "!cuddle @",    description: "cuddle someone (type name after @)" },
+  { platform: "twitch", category: "Community Interactions", command: "!deflate @",   description: "Delfate someone ?! wha ? (type name after @)" },
+  { platform: "twitch", category: "Community Interactions", command: "!fight @",     description: "Fight someone (type name after @)" },
+  { platform: "twitch", category: "Community Interactions", command: "!flip @",      description: "Flip someone in the chat (type name after @)" },
+  { platform: "twitch", category: "Community Interactions", command: "!goodboy @",   description: "call someone goodboy :3(type name after @)" },
+  { platform: "twitch", category: "Community Interactions", command: "!goodgirl @",  description: "call someone goodgirl x3 call Lolo good girl and they will blush(type name after @)" },
+  { platform: "twitch", category: "Community Interactions", command: "!hug @",       description: "hug someone (type name after @)" },
+  { platform: "twitch", category: "Community Interactions", command: "!lick @",      description: "Lick someone. Ayoooo OwO(type name after @)" },
+  { platform: "twitch", category: "Community Interactions", command: "!nutify @",    description: "nutify someone(type name after @)" },
+  { platform: "twitch", category: "Community Interactions", command: "!quiz @",      description: "quiz (kiss) someone x3 (type name after @)" },
+  { platform: "twitch", category: "Community Interactions", command: "!suck @",      description: "suck someone OwO...lewd (type name after @)" },
+
+  /* ---------- Throw stuff ---------- */
+  { platform: "twitch", category: "Throw stuff", command: "!baguette", description: "Throw item at Lolo" },
+  { platform: "twitch", category: "Throw stuff", command: "!flip",     description: "Throw item at Lolo" },
+  { platform: "twitch", category: "Throw stuff", command: "!flop",     description: "Throw item at Lolo" },
+  { platform: "twitch", category: "Throw stuff", command: "!nuttela",  description: "Throw item at Lolo" },
+  { platform: "twitch", category: "Throw stuff", command: "!banana",   description: "Throw item at Lolo" },
+  { platform: "twitch", category: "Throw stuff", command: "!sillycat", description: "Throw silly cat on Lolo :3" },
+  { platform: "twitch", category: "Throw stuff", command: "!bread",    description: "Throw bread at Lolo" },
+  { platform: "twitch", category: "Throw stuff", command: "!carrot",   description: "Throw item at Lolo" },
+  { platform: "twitch", category: "Throw stuff", command: "!cookie",   description: "Throw item at Lolo" },
+  { platform: "twitch", category: "Throw stuff", command: "!fish",     description: "Throw item at Lolo" },
+  { platform: "twitch", category: "Throw stuff", command: "!pillow",   description: "Throw item at Lolo" },
+  { platform: "twitch", category: "Throw stuff", command: "!pokeball", description: "Will you catch Lolo ?" },
+  { platform: "twitch", category: "Throw stuff", command: "!pumpkin",  description: "Throw item at Lolo" },
+  { platform: "twitch", category: "Throw stuff", command: "!sausage",  description: "Throw item at Lolo" },
+  { platform: "twitch", category: "Throw stuff", command: "!wrench",   description: "Throw item at Lolo" },
+
+  /* ---------- Personal ---------- */
+  { platform: "twitch",  category: "Personal", command: "!adorablezerls", description: "custom commands for super cute beans" },
+  { platform: "twitch",  category: "Personal", command: "!angelzerls",    description: "custom commands for super cute beans" },
+  { platform: "twitch",  category: "Personal", command: "!charmspier",    description: "custom commands for super cute beans" },
+  { platform: "twitch",  category: "Personal", command: "!cutecat",       description: "custom commands for super cute beans" },
+  { platform: "both",    category: "Personal", command: "!cutopolko",     description: "lies and slander !" },
+  { platform: "both",    category: "Personal", command: "!cutedara",      description: "This is true !" },
+  { platform: "both",    category: "Personal", command: "!cutemando",     description: "custom commands for super cute beans" },
+  { platform: "twitch",  category: "Personal", command: "!cutenadian",    description: "custom commands for super cute beans" },
+  { platform: "twitch",  category: "Personal", command: "!cuteelectro",   description: "custom commands for super cute beans" },
+  { platform: "twitch",  category: "Personal", command: "!cutedevin",     description: "custom commands for super cute beans" },
+  { platform: "twitch",  category: "Personal", command: "!cuteminz",      description: "custom commands for super cute beans" },
+  { platform: "twitch",  category: "Personal", command: "!cutegshin",     description: "custom commands for super cute beans" },
+  { platform: "both",    category: "Personal", command: "!cutenalo",      description: "custom commands for super cute beans" },
+  { platform: "twitch",  category: "Personal", command: "!cutesr",        description: "custom commands for super cute beans" },
+  { platform: "both",    category: "Personal", command: "!cutewusk",      description: "custom commands for super cute beans" },
+  { platform: "twitch",  category: "Personal", command: "!cutezerls",     description: "MUST BE USED EVERY STREAM OR THE WOLD WILL END ! AAAAAAAAAaaahhhh" },
+  { platform: "twitch",  category: "Personal", command: "!daddyhomeo",    description: "custom commands for super cute beans" },
+  { platform: "both",    category: "Personal", command: "!daddymela",     description: "Mela is protecting us all" },
+  { platform: "discord", category: "Personal", command: "!cutesammy",     description: "custom commands for super cute beans" },
+  { platform: "discord", category: "Personal", command: "!cutetazz",      description: "custom commands for super cute beans" },
+  { platform: "discord", category: "Personal", command: "!cutechip",      description: "custom commands for super cute beans" },
+  { platform: "discord", category: "Personal", command: "!nerdsoul",      description: "custom commands for super cute beans" },
+  { platform: "discord", category: "Personal", command: "!nerdsmajky",    description: "custom commands for super cute beans" },
+  { platform: "discord", category: "Personal", command: "!smajnutty",     description: "custom commands for super cute beans" },
+  { platform: "discord", category: "Personal", command: "!quinnut",       description: "custom commands for super cute beans" },
+  { platform: "discord", category: "Personal", command: "!nutdark",       description: "custom commands for super cute beans" },
+  { platform: "discord", category: "Personal", command: "!zyronut",       description: "custom commands for super cute beans" },
+  { platform: "discord", category: "Personal", command: "!cutefloyd",     description: "custom commands for super cute beans" },
+  { platform: "discord", category: "Personal", command: "!cutetormgart",  description: "custom commands for super cute beans" },
+  { platform: "discord", category: "Personal", command: "!cuteatlas",     description: "custom commands for super cute beans" },
+  { platform: "discord", category: "Personal", command: "!cutesillyfox",  description: "custom commands for super cute beans" },
+  { platform: "discord", category: "Personal", command: "!gaysoul",       description: "custom commands for super cute beans" },
+  { platform: "discord", category: "Personal", command: "!cuteboshix",    description: "custom commands for super cute beans" },
+  { platform: "discord", category: "Personal", command: "!cutezyron",     description: "custom commands for super cute beans" },
+  { platform: "discord", category: "Personal", command: "!cuteauro",      description: "custom commands for super cute beans" },
+  { platform: "discord", category: "Personal", command: "!cutelucky",     description: "custom commands for super cute beans" },
+  { platform: "discord", category: "Personal", command: "!cutewidmor",    description: "custom commands for super cute beans" },
+  { platform: "discord", category: "Personal", command: "!cutefuzzy",     description: "custom commands for super cute beans" },
+  { platform: "discord", category: "Personal", command: "!cutemixxer",    description: "custom commands for super cute beans" },
+  { platform: "both",    category: "Personal", command: "!cutekodegen",   description: "custom commands for super cute beans" },
+  { platform: "discord", category: "Personal", command: "!cutequin",      description: "custom commands for super cute beans" },
+  { platform: "discord", category: "Personal", command: "!cutekeven",     description: "custom commands for super cute beans" },
+  { platform: "discord", category: "Personal", command: "!cutemommy",     description: "custom commands for super cute beans" },
+  { platform: "discord", category: "Personal", command: "!cutewolfy",     description: "custom commands for super cute beans" },
+  { platform: "discord", category: "Personal", command: "!cutejevu",      description: "custom commands for super cute beans" },
+  { platform: "discord", category: "Personal", command: "!cutesimon",     description: "custom commands for super cute beans" },
+  { platform: "discord", category: "Personal", command: "!cutegusty",     description: "custom commands for super cute beans" },
+  { platform: "both",    category: "Personal", command: "!mommymela",     description: "custom commands for super cute beans" },
+  { platform: "discord", category: "Personal", command: "!cutemarcel",    description: "custom commands for super cute beans" },
+  { platform: "discord", category: "Personal", command: "!cutonell",      description: "custom commands for super cute beans" },
+  { platform: "discord", category: "Personal", command: "!cutesnow",      description: "custom commands for super cute beans" },
+  { platform: "discord", category: "Personal", command: "!cutegene",      description: "custom commands for super cute beans" },
+  { platform: "discord", category: "Personal", command: "!cutemela",      description: "custom commands for super cute beans" },
+  { platform: "discord", category: "Personal", command: "!cutemanga",     description: "custom commands for super cute beans" },
+  { platform: "discord", category: "Personal", command: "!cuterani",      description: "custom commands for super cute beans" },
+  { platform: "discord", category: "Personal", command: "!foundnut",      description: "custom commands for super cute beans" },
+  { platform: "discord", category: "Personal", command: "!gaywusk",       description: "custom commands for super cute beans" },
+  { platform: "twitch",  category: "Personal", command: "!melabutt",      description: "custom commands for super cute beans" },
+  { platform: "both",    category: "Personal", command: "!nerdjumi",      description: "custom commands for super cute beans" },
+  { platform: "twitch",  category: "Personal", command: "!femboymando",   description: "custom commands for super cute beans" },
+  { platform: "twitch",  category: "Personal", command: "!cuteizzy",      description: "custom commands for super cute beans" },
+  { platform: "twitch",  category: "Personal", command: "!cutehidden",    description: "custom commands for super cute beans" },
+  { platform: "twitch",  category: "Personal", command: "!cuteedgar",     description: "custom commands for super cute beans" },
+  { platform: "twitch",  category: "Personal", command: "!yoyocute",      description: "custom commands for super cute beans" },
+  { platform: "twitch",  category: "Personal", command: "!dinaloq",       description: "Spitroast Dinalo OwO" },
+  { platform: "twitch",  category: "Personal", command: "!femboy",        description: "Fetzi is super cute femboy" },
+  { platform: "both",    category: "Personal", command: "!gaymando",      description: "custom commands for super cute beans" },
+  { platform: "twitch",  category: "Personal", command: "!goodboyhomeo",  description: "custom commands for super cute beans" },
+  { platform: "twitch",  category: "Personal", command: "!goodboyox",     description: "custom commands for super cute beans" },
+  { platform: "twitch",  category: "Personal", command: "!goodboysagi",   description: "custom commands for super cute beans" },
+  { platform: "twitch",  category: "Personal", command: "!goodboywusk",   description: "custom commands for super cute beans" },
+  { platform: "twitch",  category: "Personal", command: "!cutevekh",      description: "custom commands for super cute beans" },
+  { platform: "twitch",  category: "Personal", command: "!handsomela",    description: "custom commands for super cute beans" },
+  { platform: "twitch",  category: "Personal", command: "!handsomeo",     description: "custom commands for super cute beans" },
+  { platform: "twitch",  category: "Personal", command: "!melavex",       description: "custom commands for super cute beans" },
+  { platform: "twitch",  category: "Personal", command: "!mommyzerls",    description: "custom commands for super cute beans" },
+  { platform: "twitch",  category: "Personal", command: "!musky",         description: "custom commands for super cute beans" },
+  { platform: "twitch",  category: "Personal", command: "!nutzerls",      description: "custom commands for super cute beans" },
+  { platform: "twitch",  category: "Personal", command: "!pisscat",       description: "custom commands for super cute beans" },
+  { platform: "twitch",  category: "Personal", command: "!sagibonk",      description: "custom commands for super cute beans" },
+  { platform: "twitch",  category: "Personal", command: "!sagigood",      description: "custom commands for super cute beans" },
+  { platform: "twitch",  category: "Personal", command: "!sagiplease",    description: "Use this when Sagi makes horrible \"joke\"" },
+  { platform: "twitch",  category: "Personal", command: "!smajky",        description: "custom commands for super cute beans" },
+  { platform: "twitch",  category: "Personal", command: "!tacobell",      description: "custom commands for super cute beans" },
+  { platform: "twitch",  category: "Personal", command: "!wusk",          description: "custom commands for super cute beans" },
+  { platform: "twitch",  category: "Personal", command: "!wuskington",    description: "custom commands for super cute beans" },
+  { platform: "twitch",  category: "Personal", command: "!wuskmusk",      description: "custom commands for super cute beans" },
+  { platform: "twitch",  category: "Personal", command: "!wuskymusky",    description: "custom commands for super cute beans" },
+  { platform: "both",    category: "Personal", command: "!jumicutie",     description: "custom commands for super cute beans" },
+  { platform: "both",    category: "Personal", command: "!cutedennis",    description: "custom commands for super cute beans" },
+  { platform: "both",    category: "Personal", command: "!cuteseah",      description: "custom commands for super cute beans" },
+  { platform: "both",    category: "Personal", command: "!cuteshin",      description: "custom commands for super cute beans" },
+  { platform: "both",    category: "Personal", command: "!cutefoxio",     description: "custom commands for super cute beans" },
+  { platform: "both",    category: "Personal", command: "!cutefurox",     description: "custom commands for super cute beans" },
+  { platform: "both",    category: "Personal", command: "!cutesoul",      description: "custom commands for super cute beans" },
+  { platform: "discord", category: "Personal", command: "!foundsoul",     description: "custom commands for super cute beans" },
+  { platform: "discord", category: "Personal", command: "!smajcutie",     description: "custom commands for super cute beans" },
+  { platform: "both",    category: "Personal", command: "!cutedark",      description: "custom commands for super cute beans" },
+  { platform: "discord", category: "Personal", command: "!cutezandik",    description: "custom commands for super cute beans" },
+  { platform: "discord", category: "Personal", command: "!eurocutie",     description: "custom commands for super cute beans" },
+  { platform: "discord", category: "Personal", command: "!cutejames",     description: "custom commands for super cute beans" },
+  { platform: "discord", category: "Personal", command: "!sammycutie",    description: "custom commands for super cute beans" },
+  { platform: "discord", category: "Personal", command: "!cutehoru",      description: "custom commands for super cute beans" },
+  { platform: "both",    category: "Personal", command: "!cutetako",      description: "custom commands for super cute beans" },
+  { platform: "discord", category: "Personal", command: "!cutesagi",      description: "custom commands for super cute beans" },
+  { platform: "discord", category: "Personal", command: "!hornyttarius",  description: "custom commands for super cute beans" },
+  { platform: "discord", category: "Personal", command: "!nutpolko",      description: "custom commands for super cute beans" },
+  { platform: "discord", category: "Personal", command: "!nutmando",      description: "custom commands for super cute beans" },
+  { platform: "discord", category: "Personal", command: "!nutdara",       description: "custom commands for super cute beans" },
+  { platform: "discord", category: "Personal", command: "!nutrox",        description: "custom commands for super cute beans" },
+  { platform: "discord", category: "Personal", command: "!nuttysammy",    description: "custom commands for super cute beans" },
+  { platform: "discord", category: "Personal", command: "!lostnut",       description: "custom commands for super cute beans" },
+
+  /* ---------- Video ---------- */
+  { platform: "twitch", category: "Video", command: "!atchoo", description: "Use when Lolo's nose is itchy" },
+  { platform: "twitch", category: "Video", command: "!boop",   description: "use this to boop lolo (use 5 times to play anOther video)" },
+  { platform: "twitch", category: "Video", command: "!cookie", description: "Use !cookie 5 times to start video" },
+  { platform: "twitch", category: "Video", command: "!hotdog", description: "You wanna hot dog ? Yes you doooo~" },
+  { platform: "twitch", category: "Video", command: "!nom",    description: "Vore ?" },
+  { platform: "twitch", category: "Video", command: "!stimky", description: "You should take a choooooweeerr !" },
+
+  /* ---------- Music ---------- */
+  { platform: "twitch", category: "Music", command: "!queue",   description: "Show song queue (link in the chat)" },
+  { platform: "twitch", category: "Music", command: "!song",    description: "Display name and other information about current song" },
+  { platform: "twitch", category: "Music", command: "!next",    description: "Display next song in the queue" },
+  { platform: "twitch", category: "Music", command: "!voteskip", description: "3 people have to vote to skip the song (or use redeem Skip The Song)" },
+
+  /* ---------- Images ---------- */
+  { platform: "twitch",  category: "Images", command: "!africanwilddog", description: "Show picture of named animal" },
+  { platform: "twitch",  category: "Images", command: "!dragon",         description: "Show picture of named dwagon" },
+  { platform: "twitch",  category: "Images", command: "!fennec",         description: "Show picture of cutefennec fox. Happy Lostsoul ??? :3" },
+  { platform: "discord", category: "Images", command: "!awwbomb",        description: "Show 5 cute cute pictures" },
+  { platform: "discord", category: "Images", command: "!aww",            description: "Show cute picture" },
+  { platform: "discord", category: "Images", command: "!dogbomb",        description: "Show 5 pictures of cute dogs" },
+  { platform: "discord", category: "Images", command: "!catbomb",        description: "Show 5 pictures of cute cats" },
+  { platform: "twitch",  category: "Images", command: "!bear",           description: "Show picture of named animal" },
+  { platform: "twitch",  category: "Images", command: "!bunny",          description: "Show picture of named animal" },
+  { platform: "twitch",  category: "Images", command: "!capybara",       description: "Show picture of named animal" },
+  { platform: "twitch",  category: "Images", command: "!caracal",        description: "Show picture of named animal" },
+  { platform: "both",    category: "Images", command: "!cat",            description: "Show picture of named animal" },
+  { platform: "twitch",  category: "Images", command: "!coyote",         description: "Show picture of named animal" },
+  { platform: "twitch",  category: "Images", command: "!deer",           description: "Show picture of named animal" },
+  { platform: "both",    category: "Images", command: "!dog",            description: "Show picture of named animal" },
+  { platform: "twitch",  category: "Images", command: "!ferret",         description: "Show picture of named animal" },
+  { platform: "twitch",  category: "Images", command: "!fox",            description: "Show picture of named animal" },
+  { platform: "twitch",  category: "Images", command: "!hyena",          description: "Show picture of named animal" },
+  { platform: "twitch",  category: "Images", command: "!jaguar",         description: "Show picture of named animal" },
+  { platform: "twitch",  category: "Images", command: "!lion",           description: "Show picture of named animal" },
+  { platform: "twitch",  category: "Images", command: "!manedwolf",      description: "Show picture of named animal" },
+  { platform: "twitch",  category: "Images", command: "!manul",          description: "Show picture of named animal" },
+  { platform: "twitch",  category: "Images", command: "!marten",         description: "Show picture of named animal" },
+  { platform: "twitch",  category: "Images", command: "!otter",          description: "Show picture of named animal" },
+  { platform: "twitch",  category: "Images", command: "!possum",         description: "Show picture of named animal" },
+  { platform: "twitch",  category: "Images", command: "!puma",           description: "Show picture of named animal" },
+  { platform: "twitch",  category: "Images", command: "!racoon",         description: "Show picture of CUTEEE racoooooooonnnn :3" },
+  { platform: "twitch",  category: "Images", command: "!redpanda",       description: "Show picture of named animal" },
+  { platform: "twitch",  category: "Images", command: "!serval",         description: "Show picture of named animal" },
+  { platform: "twitch",  category: "Images", command: "!shiba",          description: "Show picture of named animal" },
+  { platform: "twitch",  category: "Images", command: "!skunk",          description: "Show picture of named animal" },
+  { platform: "twitch",  category: "Images", command: "!snake",          description: "Show picture of named animal (!snek works too x3)" },
+  { platform: "twitch",  category: "Images", command: "!cow",            description: "Show picture of named animal (!snek works too x3)" },
+  { platform: "twitch",  category: "Images", command: "!horse",          description: "Show picture of named animal (!snek works too x3)" },
+  { platform: "twitch",  category: "Images", command: "!snowleopard",    description: "Show picture of named animal" },
+  { platform: "twitch",  category: "Images", command: "!tiger",          description: "Show picture of named animal" },
+  { platform: "twitch",  category: "Images", command: "!wolf",           description: "Show picture of named animal" },
+
+  /* ---------- Other ---------- */
+  { platform: "discord", category: "Other", command: "!cute",           description: "This command will tell you how Cute you are today" },
+  { platform: "discord", category: "Other", command: "!gay",            description: "This command will tell you how GAY you are today" },
+  { platform: "discord", category: "Other", command: "!skillissue+",    description: "Lolo experinced skillissue" },
+  { platform: "discord", category: "Other", command: "!sus",            description: "Check how lewd you are today" },
+  { platform: "discord", category: "Other", command: "!nerd",           description: "Check how much of nerd you are today" },
+  { platform: "twitch",  category: "Other", command: "!lewd",           description: "Check how lewd you are today" },
+  { platform: "twitch",  category: "Other", command: "!commands",       description: "link... well to this webpage... why would you even read this ! STOP ! AAAAAhhh ! 69 is funny number. Lolo" },
+  { platform: "twitch",  category: "Other", command: "!crowdcontrol",   description: "link to crowdcontrol" },
+  { platform: "twitch",  category: "Other", command: "!giveaway",       description: "This will give you information about how giveaways work" },
+  { platform: "twitch",  category: "Other", command: "!watchtime",      description: "It will show you how much time you have spend watching stream" },
+  { platform: "discord", category: "Other", command: "!merp",            description: "does say Merp - Merp - Merp - Merp" },
+  { platform: "twitch",  category: "Other", command: "!nuttify",        description: "Pay attention ! it is important nuttifycation" },
+  { platform: "twitch",  category: "Other", command: "!play",           description: "Put your balls in here ! Join marble games with this command" },
+  { platform: "twitch",  category: "Other", command: "!lurk",           description: "Lolo will not address you while you will be in lurk mode" },
+  { platform: "twitch",  category: "Other", command: "!addquote",       description: "Add quote if lolo/someone says something funny,weird,etc. (type the quote !addquote text name)" },
+  { platform: "twitch",  category: "Other", command: "!discord",        description: "Discord link (you can use !nutcord)" },
+  { platform: "twitch",  category: "Other", command: "!followage",      description: "check how long are you following Lolo" },
+  { platform: "twitch",  category: "Other", command: "!loneless",       description: "SO for creator of TTS" },
+  { platform: "twitch",  category: "Other", command: "!quote",          description: "Show random quote (do !quote number to see specific quote)" },
+  { platform: "twitch",  category: "Other", command: "!uptime",         description: "For how long is Lolo life" },
+  { platform: "twitch",  category: "Other", command: "!chatsettings",   description: "change your appearenance on screen chat (add pronouce and flags..etc.)" },
+  { platform: "twitch",  category: "Other", command: "!webpage",        description: "link to this webpage" },
+
+  /* ---------- Moderators ---------- */
+  { platform: "twitch", category: "Moderators", command: "!clear",         description: "Clear chat (best to use when there is some hate raid or spam raid etc)" },
+  { platform: "twitch", category: "Moderators", command: "!shoutout",      description: "Different type of so command WITHOUT VIDEO CLIP" },
+  { platform: "twitch", category: "Moderators", command: "!command",       description: "Add command to the stream (use !command add/remove/edit/alias/options/show)" },
+  { platform: "twitch", category: "Moderators", command: "!docs",          description: "StreamElements documentation" },
+  { platform: "twitch", category: "Moderators", command: "!editcounter",   description: "Edits counter" },
+  { platform: "twitch", category: "Moderators", command: "!permit @",      description: "Permit person to send links (add name after @)" },
+  { platform: "twitch", category: "Moderators", command: "!ping",          description: "Checks if StreamElements is online ?" },
+  { platform: "twitch", category: "Moderators", command: "!skillissue -",  description: "Removes Lolo's skillissue" },
+  { platform: "twitch", category: "Moderators", command: "!skillissue +",  description: "adds Lolo's skillissue" },
+  { platform: "twitch", category: "Moderators", command: "!so @",          description: "Shout out Other Streamers (add name after @)" },
+  { platform: "twitch", category: "Moderators", command: "!skip",          description: "skips currently playing song" },
+  { platform: "twitch", category: "Moderators", command: "!songlike",          description: "Add current song to liked songs" },
+  { platform: "twitch", category: "Moderators", command: "!playsong",          description: "plays song" },
+  { platform: "twitch", category: "Moderators", command: "!pausesong",          description: "pauses song" },
+  { platform: "twitch", category: "Moderators", command: "!bansong",          description: "bans song" },
+
+  /* ---------- Super Moderators ---------- */
+  { platform: "twitch", category: "Super Moderators", command: "!setgame",  description: "Change current game displayed on Twitch" },
+  { platform: "twitch", category: "Super Moderators", command: "!settitle", description: "Change title of the stream on Twitch" },
+
+  /* ---------- Emotes ---------- */
+  { platform: "discord", category: "Emotes", command: "!sheesh", description: "Sheesh Sheesh Sheeessshhh" }
+
+];
 
 
+  /* platform icons */
+  const ICONS = {
+    twitch:  { label: "Twitch",  icons: [{ src: "./images/Twitch.png",  label: "Twitch"  }] },
+    discord: { label: "Discord", icons: [{ src: "./images/Discord.png", label: "Discord" }] },
+    youtube: { label: "YouTube", icons: [{ src: "./images/YouTube.png", label: "YouTube" }] },
+    both:    { label: "Twitch + Discord", icons: [
+                 { src: "./images/Twitch.png",  label: "Twitch"  },
+                 { src: "./images/Discord.png", label: "Discord" }
+               ] }
+  };
 
-  <script>
-    function copyText(button) {
-      var buttonText = button.textContent || button.innerText;
-      navigator.clipboard.writeText(buttonText)
-        .then(() => {
-          // Call feedback function to show the popup
-          copyTextFeedback(button);
-        })
-        .catch(err => console.error('Failed to copy text: ', err));
+
+  const $ = id => document.getElementById(id);
+
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, c =>
+      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+
+
+  function fromLegacy(raw) {
+    const probe = document.createElement("div");
+    probe.innerHTML = raw.Command || "";
+    const plat = String(raw.Platform || "");
+    let platform = "";
+    if (/twitch/i.test(plat)) platform = "twitch";
+    else if (/discord/i.test(plat)) platform = "discord";
+    else if (/youtube/i.test(plat)) platform = "youtube";
+    return {
+      platform: platform,
+      category: raw.Category || "",
+      command: probe.textContent.trim(),
+      description: raw.Description || ""
+    };
+  }
+
+  function buildRows() {
+    const source = [];
+    if (Array.isArray(window.data)) source.push(...window.data);      // legacy data.js. I removed it
+    if (Array.isArray(COMMANDS)) source.push(...COMMANDS);            // new list above. current one  
+
+    return source.map(raw => {
+      const r = ("command" in raw && typeof raw.command === "string") ? raw : fromLegacy(raw);
+        const icon = ICONS[r.platform];
+      return {
+        platform: r.platform,
+        platformLabel: icon ? icon.label : (r.platform || "\u2014"),
+        icons: icon ? icon.icons : [],
+        category: r.category,
+        command: r.command,
+        description: r.description
+      };
+    }).filter(r => r.command !== "");
+  }
+
+  const ALL = buildRows();
+
+  const state = { search: "", category: "", perPage: 100, page: 1, sortKey: null, sortDir: 1 };
+
+  /* category filter dropdown, built from the data */
+  (function fillCategories() {
+    const cats = [...new Set(ALL.map(r => r.category).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+    const sel = $("categorySelect");
+    for (const c of cats) {
+      const o = document.createElement("option");
+      o.value = c; o.textContent = c;
+      sel.appendChild(o);
     }
+  })();
 
-    function copyTextFeedback(button) {
-      const copyConfirm = document.getElementById('copyConfirm');
-
-      // Get the mouse position (relative to the document)
-      const rect = button.getBoundingClientRect();
-      const mouseX = rect.left + window.scrollX + (rect.width / 2);
-      const mouseY = rect.top + window.scrollY - copyConfirm.offsetHeight - 10;
-
-      // Set the position of the copyConfirm element
-      copyConfirm.style.left = mouseX + 'px';
-      copyConfirm.style.top = mouseY + 'px';
-
-      // Show the copyConfirm element with fade-in effect
-      copyConfirm.style.display = 'block';
-      copyConfirm.classList.remove('fade-hidden');
-      copyConfirm.classList.add('fade-visible');
-
-      // Hide the copyConfirm element after 1.5 seconds
-      setTimeout(function() {
-        copyConfirm.classList.remove('fade-visible');
-        copyConfirm.classList.add('fade-hidden');
-        // Hide the element completely after the fade out
-        setTimeout(function() {
-          copyConfirm.style.display = 'none';
-        }, 1500); // matches the transition duration
-      }, 1500);
-    }
-
-    const copyButton = document.getElementById('copyButton');
-    copyButton.addEventListener('click', function() {
-      copyText(copyButton);
+  function visibleRows() {
+    const q = state.search.trim().toLowerCase();
+    let rows = ALL.filter(r => {
+      if (state.category && r.category !== state.category) return false;
+      if (!q) return true;
+      return (r.command + " " + r.category + " " + r.description + " " + r.platformLabel)
+        .toLowerCase().includes(q);
     });
-	
-	
+    if (state.sortKey) {
+      const k = state.sortKey;
+      rows = rows.slice().sort((a, b) =>
+        String(a[k]).localeCompare(String(b[k]), undefined, { sensitivity: "base" }) * state.sortDir);
+    }
+    return rows;
+  }
 
-  </script>
+  function rowHtml(r) {
+    const plat = r.iconSrc
+      ? '<img class="cmd-icon" src="' + esc(r.iconSrc) + '" alt="" onerror="this.classList.add(\'cmd-img-missing\')">' +
+        '<span class="cmd-plat-fallback">' + esc(r.platformLabel) + '</span>'
+      : esc(r.platformLabel);
+        return "<tr>" +
+      '<td class="cmd-cell-plat">' + iconHtml(r) + "</td>" +
+      "<td>" + esc(r.category) + "</td>" +
+      '<td><button type="button" class="cmd-cmd" data-cmd="' + esc(r.command) + '" title="Click to copy">' + esc(r.command) + "</button></td>" +
+      "<td>" + esc(r.description) + "</td>" +
+      "</tr>";
+  }
+    function iconHtml(r) {
+    if (!r.icons || !r.icons.length) return esc(r.platformLabel);
+    return r.icons.map(ic =>
+      '<span class="cmd-icon-wrap">' +
+        '<img class="cmd-icon" src="' + esc(ic.src) + '" alt="' + esc(ic.label) + '"' +
+        ' onerror="this.classList.add(\'cmd-img-missing\')">' +
+        '<span class="cmd-plat-fallback">' + esc(ic.label) + '</span>' +
+      '</span>'
+    ).join(" ");
+  }
+  /* restores the value that was selectd by user.. */
+  function syncFromDom() {
+    const rowsVal = parseInt($("rowsSelect").value, 10);
+    if (!isNaN(rowsVal)) state.perPage = rowsVal > 0 ? rowsVal : Math.max(ALL.length, 1);
 
-    <script src="./Scripts/data.js"></script>
-    <script src="./Scripts/table-sortable.js"></script>
-    <script>
-        var table = $('#root').tableSortable({
-            data: data,
-            columns: columns,
-            searchField: '#searchField',
-           
-            rowsPerPage: 100,
-            pagination: true,
-            tableWillMount: function() {
-                console.log('table will mount')
-            },
-            tableDidMount: function() {
-                console.log('table did mount')
-            },
-            tableWillUpdate: function() {console.log('table will update')},
-            tableDidUpdate: function() {console.log('table did update')},
-            tableWillUnmount: function() {console.log('table will unmount')},
-            tableDidUnmount: function() {console.log('table did unmount')},
-            onPaginationChange: function(nextPage, setPage) {
-                setPage(nextPage);
-            }
-        });
+    const catSel = $("categorySelect");
+    if ([...catSel.options].some(o => o.value === catSel.value)) state.category = catSel.value;
 
-        $('#changeRows').on('change', function() {
-            table.updateRowsPerPage(parseInt($(this).val(), 10));
-        })
+    state.search = $("searchField").value || "";
+  }
 
-        $('#rerender').click(function() {
-            table.refresh(true);
-        })
+  syncFromDom();
+  window.addEventListener("pageshow", () => { syncFromDom(); render(); });
 
-        $('#distory').click(function() {
-            table.distroy();
-        })
+  render(); 
+  function render() {
+    const rows = visibleRows();
+    const per = state.perPage;
+    const pages = Math.max(1, Math.ceil(rows.length / per));
+    if (state.page > pages) state.page = pages;
+    if (state.page < 1) state.page = 1;
 
-        $('#refresh').click(function() {
-            table.refresh();
-        })
-		
-		
-        // Get the button
-        const scrollToTopBtn = document.getElementById("scrollToTopBtn");
+    const start = (state.page - 1) * per;
+    $("cmdBody").innerHTML = rows.slice(start, start + per).map(rowHtml).join("");
+    $("cmdEmpty").hidden = rows.length !== 0;
 
-        // When the user scrolls down 200px from the top of the document, show the button
-        window.onscroll = function() {
-            if (document.body.scrollTop > 200 || document.documentElement.scrollTop > 200) {
-                scrollToTopBtn.style.display = "block";
-            } else {
-                scrollToTopBtn.style.display = "none";
-            }
-        };
+    $("cmdCount").textContent = rows.length === ALL.length
+      ? ALL.length + " commands"
+      : rows.length + " of " + ALL.length + " commands";
 
-        // When the user clicks on the button, scroll to the top of the document
-        scrollToTopBtn.onclick = function() {
-            window.scrollTo({top: 0, behavior: 'smooth'});
-        };
-  
+    $("pageInfo").textContent = "Page " + state.page + " / " + pages;
+    $("prevPage").disabled = state.page <= 1;
+    $("nextPage").disabled = state.page >= pages;
 
-    </script>
-	
+    document.querySelectorAll("th[data-key]").forEach(th => {
+      th.dataset.dir = th.dataset.key === state.sortKey ? (state.sortDir > 0 ? "asc" : "desc") : "";
+    });
+  }
 
+  /*  button to copyu  */
+  function showToast(anchor) {
+    const toast = $("copyConfirm");
+    const r = anchor.getBoundingClientRect();
+    toast.style.left = (r.left + r.width / 2) + "px";
+    toast.style.top = r.top + "px";
+    toast.classList.add("cmd-visible");
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => toast.classList.remove("cmd-visible"), 1400);
+  }
+
+  function copyFallback(text) {
+    const ta = document.createElement("textarea");
+    ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    let ok = false;
+    try { ok = document.execCommand("copy"); } catch (e) {}
+    ta.remove();
+    return ok;
+  }
+
+  function copyText(text, anchor) {
+    const done = () => showToast(anchor);
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(() => { if (copyFallback(text)) done(); });
+    } else if (copyFallback(text)) {
+      done();
+    }
+  }
+
+  $("cmdBody").addEventListener("click", e => {
+    const btn = e.target.closest("button.cmd-cmd");
+    if (btn) copyText(btn.dataset.cmd, btn);
+  });
+
+  /*  controls */
+  $("searchField").addEventListener("input", e => { state.search = e.target.value; state.page = 1; render(); });
+  $("categorySelect").addEventListener("change", e => { state.category = e.target.value; state.page = 1; render(); });
+  $("rowsSelect").addEventListener("change", e => {
+    const v = parseInt(e.target.value, 10);
+    state.perPage = v > 0 ? v : Math.max(ALL.length, 1);
+    state.page = 1; render();
+  });
+  $("prevPage").addEventListener("click", () => { state.page--; render(); });
+  $("nextPage").addEventListener("click", () => { state.page++; render(); });
+
+  document.querySelectorAll("th[data-key]").forEach(th => {
+    th.addEventListener("click", () => {
+      const k = th.dataset.key;
+      if (state.sortKey === k) state.sortDir = -state.sortDir;
+      else { state.sortKey = k; state.sortDir = 1; }
+      state.page = 1; render();
+    });
+  });
+
+  /*  scroll to top  */
+  const topBtn = $("scrollToTopBtn");
+  window.addEventListener("scroll", () => {
+    topBtn.classList.toggle("cmd-show",
+      (document.body.scrollTop || document.documentElement.scrollTop) > 200);
+  });
+  topBtn.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+
+  render();
+</script>
 
 </body>
 </html>
